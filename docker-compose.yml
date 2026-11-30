@@ -1,0 +1,30 @@
+services:
+  db:
+    image: mysql:5.7.44
+    platform: linux/amd64
+    environment:
+      MYSQL_ROOT_PASSWORD: cs290
+      MYSQL_ROOT_HOST: "%"
+    volumes:
+      - srvivr-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    platform: linux/amd64
+    environment:
+      DB_HOST: db
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/srvivr
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  srvivr-db:
