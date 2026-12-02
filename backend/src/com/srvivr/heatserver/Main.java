@@ -18,7 +18,31 @@ public class Main {
         Properties props = new Properties();
         props.load(new FileInputStream("config.properties"));
 
-        DataSource unpooledDataSource = DataSources.unpooledDataSource(props.getProperty("url"), props);
+        String databaseHost = System.getenv("DB_HOST");
+        String databaseName = System.getenv("DB_NAME");
+        String databaseUser = System.getenv("DB_USER");
+        String databasePassword = System.getenv("DB_PASSWORD");
+        boolean production = "production".equals(System.getenv("RAILS_ENV"));
+        if (production && (isBlank(databaseHost) || isBlank(databaseName) ||
+                isBlank(databaseUser) || isBlank(databasePassword))) {
+            throw new IllegalStateException("Production heatmap requires DB_HOST, DB_NAME, DB_USER, and DB_PASSWORD.");
+        }
+
+        String databaseUrl = props.getProperty("url");
+        if (!isBlank(databaseHost)) {
+            if (isBlank(databaseName)) {
+                throw new IllegalStateException("DB_NAME is required when DB_HOST is set.");
+            }
+            databaseUrl = "jdbc:mysql://" + databaseHost + "/" + databaseName;
+        }
+        if (databaseUser != null) {
+            props.setProperty("user", databaseUser);
+        }
+        if (databasePassword != null) {
+            props.setProperty("password", databasePassword);
+        }
+
+        DataSource unpooledDataSource = DataSources.unpooledDataSource(databaseUrl, props);
         DataSource pooledDataSource = DataSources.pooledDataSource(unpooledDataSource);
 
         Server server = new Server(3001);
@@ -32,6 +56,10 @@ public class Main {
 
         server.start();
 
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.length() == 0;
     }
 
 }

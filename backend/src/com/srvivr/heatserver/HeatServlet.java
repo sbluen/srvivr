@@ -38,6 +38,7 @@ public class HeatServlet extends HttpServlet {
             tile = blankTile;
         }
 
+        resp.setContentType("image/png");
         ImageIO.write(tile, "png", resp.getOutputStream());
     }
 }

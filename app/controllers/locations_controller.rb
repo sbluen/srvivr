@@ -27,9 +27,11 @@ class LocationsController < ApplicationController
     lng = -119.8462
 
     if session[:user_id]
-      profile = Profile.find(session[:user_id])
-      lat = profile.lat || lat
-      lng = profile.lng || lng
+      profile = Profile.find_by_user_id(session[:user_id])
+      if profile
+        lat = profile.lat || lat
+        lng = profile.lng || lng
+      end
     end
 
     @map_options = {

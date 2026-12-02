@@ -1,10 +1,12 @@
 services:
   db:
+    profiles: ["dev"]
     image: mysql:5.7.44
     platform: linux/amd64
     environment:
-      MYSQL_ROOT_PASSWORD: cs290
+      MYSQL_ROOT_PASSWORD: ${DEV_DB_PASSWORD:-cs290}
       MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: srvivr_dev
     volumes:
       - srvivr-db:/var/lib/mysql
     healthcheck:
@@ -13,18 +15,98 @@ services:
       timeout: 5s
       retries: 20
 
-  web:
+  seed:
+    profiles: ["dev"]
     build: .
     platform: linux/amd64
     environment:
+      RAILS_ENV: development
       DB_HOST: db
+      DB_NAME: srvivr_dev
+      DB_USER: root
+      DB_PASSWORD: ${DEV_DB_PASSWORD:-cs290}
+      PYTHON: python
+    volumes:
+      - .:/srvivr
+    command: ["sh", "-c", "bundle exec rake db:create db:migrate db:seed"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  heatmap:
+    profiles: ["dev"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      RAILS_ENV: development
+      DB_HOST: db
+      DB_NAME: srvivr_dev
+      DB_USER: root
+      DB_PASSWORD: ${DEV_DB_PASSWORD:-cs290}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+
+  web:
+    profiles: ["dev"]
+    build: .
+    platform: linux/amd64
+    environment:
+      RAILS_ENV: development
+      DB_HOST: db
+      DB_NAME: srvivr_dev
+      DB_USER: root
+      DB_PASSWORD: ${DEV_DB_PASSWORD:-cs290}
+    ports:
+      - "127.0.0.1:3000:3000"
     volumes:
       - .:/srvivr
     depends_on:
       db:
         condition: service_healthy
+      heatmap:
+        condition: service_started
+      seed:
+        condition: service_completed_successfully
+
+  heatmap-prod:
+    profiles: ["prod"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      RAILS_ENV: production
+      DB_HOST: ${PROD_DB_HOST:-}
+      DB_NAME: ${PROD_DB_NAME:-srvivr}
+      DB_USER: ${PROD_DB_USER:-}
+      DB_PASSWORD: ${PROD_DB_PASSWORD:-}
+    ports:
+      - "127.0.0.1:3001:3001"
+
+  web-prod:
+    profiles: ["prod"]
+    build: .
+    platform: linux/amd64
+    environment:
+      RAILS_ENV: production
+      DB_HOST: ${PROD_DB_HOST:-}
+      DB_NAME: ${PROD_DB_NAME:-srvivr}
+      DB_USER: ${PROD_DB_USER:-}
+      DB_PASSWORD: ${PROD_DB_PASSWORD:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+    command:
+      - sh
+      - -c
+      - 'if [ -z "$$DB_HOST" ] || [ -z "$$DB_USER" ] || [ -z "$$DB_PASSWORD" ]; then echo "Set PROD_DB_HOST, PROD_DB_USER, and PROD_DB_PASSWORD" >&2; exit 1; fi; bundle exec rake assets:precompile && exec bundle exec rails server -e production -b 0.0.0.0'
+    depends_on:
+      heatmap-prod:
+        condition: service_started
 
 volumes:
   srvivr-db:

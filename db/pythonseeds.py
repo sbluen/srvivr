@@ -1,7 +1,10 @@
 #!/usr/bin/env python
 
+from __future__ import print_function
+
 import sys
 import os
+import subprocess
 
 #create folders if nonexistent
 try:
@@ -21,9 +24,9 @@ usertext=""
 profiletext=""
 friendtext=""
 seed_helper_path = os.path.dirname(os.path.abspath(__file__))+"/seed_helper.rb"
-#-1 is for stripping out the newline at the end.
-pw=os.popen('ruby '+seed_helper_path, "r").readline()[:-1]
-print "pw:", pw
+pw = subprocess.check_output(['ruby', seed_helper_path]).decode('ascii').strip()
+if not pw:
+    raise RuntimeError("The password hash helper returned no password digest.")
 USERS=1000
 FRIENDS_PER_USER=20
 for i in range(1, USERS+1):
@@ -48,3 +51,4 @@ for i in range(1, USERS+1):
 userfile.close()
 profilefile.close()
 friendfile.close()
+print("Generated development user, profile, and friend data.")

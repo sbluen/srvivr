@@ -6,6 +6,8 @@ Srvivr::Application.routes.draw do
 
   resources :zombie_sightings
 
+  get 'heatmap' => 'heatmaps#show'
+
   get "(activity_near_me/(:radius))" => "zombie_sightings#near"
 
   resources :locations do

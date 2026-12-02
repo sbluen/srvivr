@@ -1,54 +1,79 @@
-# This file should contain all the record creation needed to seed the database with its default values.
-# The data can then be loaded with the rake db:seed (or created alongside the db with db:setup).
-#
-# Examples:
-#
-#   cities = City.create([{ name: 'Chicago' }, { name: 'Copenhagen' }])
-#   Mayor.create(name: 'Emanuel', city: cities.first)
-#User.new()
-
-#raise "Due to bugs, you can't use a seed file. You need to run <project_path>/db/pythonseed.py."
-
-puts "If no data gets imported, run <project_path>/db/pythonseeds.py and try again."
-puts Dir.pwd
-system "python pythonseed.py"
-CONN = ActiveRecord::Base.connection
-CONN.execute("set autocommit=0")
-CONN.execute("set unique_checks=0")
-begin
-  puts "deleting data"
-  CONN.execute("delete from users")
-  CONN.execute("delete from profiles")
-  CONN.execute("delete from friends")
-  
-  begin
-    puts "CREATE INDEX inviter_id_index ON friends (inviter_id)"
-    CONN.execute("CREATE INDEX inviter_id_index ON friends (inviter_id)")
-    
-    
-    puts "CREATE INDEX invitee_id_index ON friends (invitee_id)"
-    CONN.execute("CREATE INDEX invitee_id_index ON friends (invitee_id)")
-    
-    
-    puts "CREATE INDEX small_id_index ON friends (small_id)"
-    CONN.execute("CREATE INDEX small_id_index ON friends (small_id)")
-    
-    puts "CREATE INDEX big_id_index ON friends (big_id)"
-    CONN.execute("CREATE INDEX big_id_index ON friends (big_id)")
-    
-  #Rails apparently isn't letting me catch the specific type of exception.
-  rescue
-    puts "Indices were already created."
-  end
-  
-  puts "loading /tmp/userdata.txt into srvivr_dev.users"
-  CONN.execute("LOAD DATA INFILE '/tmp/userdata.txt' INTO TABLE srvivr_dev.users")
-  puts "loading /tmp/profiles.txt into srvivr_dev.profiles"
-  CONN.execute("LOAD DATA INFILE '/tmp/profiledata.txt' INTO TABLE srvivr_dev.profiles")
-  puts "loading /tmp/friends.txt into srvivr_dev.friends"
-  CONN.execute("LOAD DATA INFILE '/tmp/frienddata.txt' INTO TABLE srvivr_dev.friends")
-ensure
-  CONN.execute("set unique_checks=1")
-  CONN.execute("set autocommit=1")
+unless Rails.env.development?
+  raise "The bundled seed data is only for the development environment."
 end
-puts "done"
+
+module DevelopmentSeedData
+  def self.import_locations(connection)
+    path = File.join(Rails.root, 'db', 'locations_seed.sql')
+    imported = 0
+    File.foreach(path) do |line|
+      next unless line.start_with?('INSERT INTO `locations` VALUES ')
+
+      connection.execute(line)
+      imported += 1
+    end
+    raise "No location INSERT statements found in #{path}." if imported == 0
+  end
+
+  def self.import_tsv(connection, path, table, columns)
+    column_sql = columns.map { |column| "`#{column}`" }.join(', ')
+    values = []
+    imported = 0
+
+    File.foreach(path) do |line|
+      fields = line.chomp.split("\t", -1)
+      unless fields.length == columns.length
+        raise "Invalid seed row in #{path}: expected #{columns.length} columns, got #{fields.length}."
+      end
+
+      values << "(#{fields.map { |field| connection.quote(field) }.join(', ')})"
+      imported += 1
+      if values.length == 200
+        connection.execute("INSERT INTO `#{table}` (#{column_sql}) VALUES #{values.join(', ')}")
+        values = []
+      end
+    end
+
+    unless values.empty?
+      connection.execute("INSERT INTO `#{table}` (#{column_sql}) VALUES #{values.join(', ')}")
+    end
+    raise "No seed rows found in #{path}." if imported == 0
+  end
+end
+
+connection = ActiveRecord::Base.connection
+ActiveRecord::Base.transaction do
+  if Location.count == 0
+    puts 'Importing development locations...'
+    DevelopmentSeedData.import_locations(connection)
+  end
+
+  if User.count == 0
+    python_script = File.join(Rails.root, 'db', 'pythonseeds.py')
+    python = ENV['PYTHON'] || 'python'
+    unless system(python, python_script)
+      raise "Failed to run #{python_script} with #{python}."
+    end
+
+    DevelopmentSeedData.import_tsv(
+      connection,
+      '/tmp/userdata.txt',
+      'users',
+      ['id', 'name', 'password_digest', 'created_at', 'updated_at', 'usertype']
+    )
+    DevelopmentSeedData.import_tsv(
+      connection,
+      '/tmp/profiledata.txt',
+      'profiles',
+      ['id', 'user_id', 'age', 'image_url', 'description', 'created_at', 'updated_at',
+       'gender', 'username', 'lat', 'lng']
+    )
+    DevelopmentSeedData.import_tsv(
+      connection,
+      '/tmp/frienddata.txt',
+      'friends',
+      ['id', 'inviter_id', 'invitee_id', 'confirmed', 'created_at', 'updated_at',
+       'small_id', 'big_id']
+    )
+  end
+end
