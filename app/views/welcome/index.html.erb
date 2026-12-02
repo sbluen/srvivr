@@ -17,8 +17,9 @@
 	<%= link_to 'You have <span id="friendcount">'+session[:number_of_friend_invites].to_s()+'</span> friend invites.',
 	:controller=>'application', :action=>'show_friend_invites', :remote=>true %>
 	-->
-	<%if @friend_inviters then%>
-		You have <span id="friendcount"><%=session[:number_of_friend_invites].to_s()%></span> friend invites.
+	<%if @friend_inviters.any? then%>
+		You have <span id="friendcount"><%=@friend_inviters.size%></span>
+		<%= @friend_inviters.size == 1 ? 'friend invite.' : 'friend invites.' %>
 		<br />
 		<table>
 			<th></th>
