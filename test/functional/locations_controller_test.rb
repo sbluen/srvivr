@@ -11,6 +11,15 @@ class LocationsControllerTest < ActionController::TestCase
     assert_not_nil assigns(:locations)
   end
 
+  test "map uses the signed-in user's coordinates" do
+    get :map, format: :json
+
+    assert_response :success
+    map_options = JSON.parse(response.body)
+    assert_equal users(:one).lat.to_f, map_options['lat'].to_f
+    assert_equal users(:one).lng.to_f, map_options['lng'].to_f
+  end
+
   test "should get new" do
     get :new
     assert_response :success

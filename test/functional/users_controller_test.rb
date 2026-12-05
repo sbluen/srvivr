@@ -7,8 +7,8 @@ class UsersControllerTest < ActionController::TestCase
       name: "sam",
       password: "private",
       password_confirmation: "private",
-      lng: 34.4149,
-      lat: -119.8431
+      lat: 34.4149,
+      lng: -119.8431
     }
 
   end

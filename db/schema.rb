@@ -11,7 +11,7 @@
 #
 # It's strongly recommended to check this file into your version control system.
 
-ActiveRecord::Schema.define(:version => 20111112002849) do
+ActiveRecord::Schema.define(:version => 20261202170000) do
 
   create_table "friends", :force => true do |t|
     t.integer  "inviter_id"
@@ -42,8 +42,6 @@ ActiveRecord::Schema.define(:version => 20111112002849) do
     t.datetime "updated_at"
     t.string   "gender"
     t.string   "username"
-    t.decimal  "lat",         :precision => 15, :scale => 10
-    t.decimal  "lng",         :precision => 15, :scale => 10
   end
 
   create_table "users", :force => true do |t|
@@ -52,6 +50,8 @@ ActiveRecord::Schema.define(:version => 20111112002849) do
     t.datetime "created_at"
     t.datetime "updated_at"
     t.string   "usertype"
+    t.decimal  "lat",             :precision => 15, :scale => 10
+    t.decimal  "lng",             :precision => 15, :scale => 10
   end
 
   create_table "zombie_sightings", :force => true do |t|

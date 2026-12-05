@@ -44,6 +44,14 @@ class ProfilesControllerTest < ActionController::TestCase
     assert_redirected_to profile_path(assigns(:profile))
   end
 
+  test "updatelocation stores coordinates on the user" do
+    post :updatelocation, lat: 34.5, lng: -119.5, format: :json
+
+    assert_response :success
+    assert_equal 34.5, users(:one).reload.lat.to_f
+    assert_equal -119.5, users(:one).reload.lng.to_f
+  end
+
   test "should destroy profile" do
     assert_difference('Profile.count', -1) do
       delete :destroy, id: @profile.to_param

@@ -59,14 +59,14 @@ ActiveRecord::Base.transaction do
       connection,
       '/tmp/userdata.txt',
       'users',
-      ['id', 'name', 'password_digest', 'created_at', 'updated_at', 'usertype']
+      ['id', 'name', 'password_digest', 'created_at', 'updated_at', 'usertype', 'lat', 'lng']
     )
     DevelopmentSeedData.import_tsv(
       connection,
       '/tmp/profiledata.txt',
       'profiles',
       ['id', 'user_id', 'age', 'image_url', 'description', 'created_at', 'updated_at',
-       'gender', 'username', 'lat', 'lng']
+       'gender', 'username']
     )
     DevelopmentSeedData.import_tsv(
       connection,

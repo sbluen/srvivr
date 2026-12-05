@@ -30,10 +30,10 @@ if not pw:
 USERS=1000
 FRIENDS_PER_USER=20
 for i in range(1, USERS+1):
-    usertext+=("%s\t"*5+"%s\n") % (str(i), "user"+str(i), pw,
-                                            date, date, "member")
-    profiletext+=("%s\t"*10+"%s\n") % (str(i), str(i), "21", "",
-        "Insert description here.", date, date, "M", "user"+str(i), "0", "0")
+    usertext+=("%s\t"*7+"%s\n") % (str(i), "user"+str(i), pw,
+        date, date, "member", "0", "0")
+    profiletext+=("%s\t"*8+"%s\n") % (str(i), str(i), "21", "",
+        "Insert description here.", date, date, "M", "user"+str(i))
     if i<USERS-(FRIENDS_PER_USER+10):
         for j in range(1, FRIENDS_PER_USER):
             if j==1:

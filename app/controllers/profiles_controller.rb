@@ -102,10 +102,10 @@ class ProfilesController < ApplicationController
 
   # POST /updatelocation.json
   def updatelocation
-    profile = Profile.find_by_user_id(session[:user_id])
-    raise ActiveRecord::RecordNotFound unless profile
+    user = User.find_by_id(session[:user_id])
+    raise ActiveRecord::RecordNotFound unless user
 
-    profile.update_attributes(:lat => params[:lat], :lng => params[:lng])
+    user.update_attributes(:lat => params[:lat], :lng => params[:lng])
 
     respond_to do |format|
       format.html { redirect_to profiles_url }
