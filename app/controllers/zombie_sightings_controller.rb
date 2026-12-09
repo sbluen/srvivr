@@ -47,8 +47,13 @@ class ZombieSightingsController < ApplicationController
   # POST /zombie_sightings.json
 
   def create
-    @zombie_sighting = ZombieSighting.new(lat: params[:lat],
-                                          lng: params[:lng])
+    sighting_params = params[:zombie_sighting] || {}
+    if params[:lat].present? && params[:lng].present?
+      location = Location.create(lat: params[:lat], lng: params[:lng])
+      @zombie_sighting = ZombieSighting.new(location: location)
+    else
+      @zombie_sighting = ZombieSighting.new(sighting_params)
+    end
 
     respond_to do |format|
       if @zombie_sighting.save

@@ -1,21 +1,16 @@
 # Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/Fixtures.html
 
 zombie:
-  lng: 251
-  lat: 251
+  location_id: 5
 
 zombie2:
-  lng: 252
-  lat: 251
+  location_id: 6
 
 zombie3:
-  lng: 253
-  lat: 253
+  location_id: 7
 
 zombie_near_ucsb1:
-  lng: 31.4149
-  lat: -118.8431
+  location_id: 3
 
 zombie_near_ucsb2:
-  lng: 32.4149
-  lat: -120.8431
+  location_id: 4

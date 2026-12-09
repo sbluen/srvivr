@@ -1,4 +1,5 @@
 class ZombieSighting < ActiveRecord::Base
+  belongs_to :location
 
   # Doesn't really use radius, more like a square
   def self.near(args)
@@ -9,12 +10,15 @@ class ZombieSighting < ActiveRecord::Base
 
     # TODO: Optimize! Goes through EVERY zombie sightings...
     all.each do |zombie|
+       sighting_location = zombie.location
+       next unless sighting_location
+
        if in_between(left: location.lng - radius,
                      right: location.lng + radius,
-                     point: zombie.lng) and \
+                     point: sighting_location.lng) and \
           in_between(left: location.lat - radius,
                      right: location.lat + radius,
-                     point: zombie.lat)
+                     point: sighting_location.lat)
 
           zombies << zombie
 

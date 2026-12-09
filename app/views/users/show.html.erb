@@ -1,17 +1,18 @@
 
 <article id="user">
     <p id="notice"><%= notice %></p>
+    <% profile = @user.profile %>
 
     <h3>
-      <% if @user.image_url.blank? then %>
-      <%= image_tag(@user.gender == ('m' or 'M') ? 'unknown_male.jpg' : 'unknown_female.jpg') %>
+      <% if profile && profile.image_url.present? %>
+      <%= image_tag(profile.image_url) %>
       <% else %>
-      <%= image_tag(@user.image_url) %>
+      <%= image_tag(profile && profile.gender.to_s.downcase == 'm' ? 'unknown_male.jpg' : 'unknown_female.jpg') %>
       <% end %>
       <%= @user.name %>
     </h3>
-    <p>Age: <%= @user.age %></p>
-    <p>Description: <%= @user.description %></p>
+    <p>Age: <%= profile && profile.age %></p>
+    <p>Description: <%= profile && profile.description %></p>
 
     <div class="divider"></div>
     <span class="sightings">

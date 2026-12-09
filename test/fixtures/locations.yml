@@ -11,6 +11,21 @@ ucsb:
   lng: 34.4149
   lat: -119.8431
 
+zombie_location1:
+  id: 5
+  lng: 251
+  lat: 251
+
+zombie_location2:
+  id: 6
+  lng: 252
+  lat: 251
+
+zombie_location3:
+  id: 7
+  lng: 253
+  lat: 253
+
 near_ucsb1:
   id: 3
   lng: 31.4149
